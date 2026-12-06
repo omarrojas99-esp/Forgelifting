@@ -1,8 +1,13 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.omarrojas99_esp.twa",
-        "sha256_cert_fingerprints": ["88:BF:1F:32:CE:C9:D2:88:A4:41:A5:EF:B1:EC:0A:CB:C6:80:60:39:88:32:AC:E8:3E:32:72:B8:3E:76:95:F0"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.omarrojas99_esp.twa",
+      "sha256_cert_fingerprints": [
+        "68:A3:C8:22:ED:48:5A:F0:9F:14:C7:AC:1C:45:94:B2:3B:6B:F4:0E:0B:18:43:0D:A9:D2:70:CC:A5:4F:3E:41",
+        "88:BF:1F:32:CE:C9:D2:88:A4:41:A5:EF:B1:EC:0A:CB:C6:80:60:39:88:32:AC:E8:3E:32:72:B8:3E:76:95:F0"
+      ]
+    }
+  }
+]
