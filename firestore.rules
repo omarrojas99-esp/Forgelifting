@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isCoach() {
+      return isSignedIn() && (
+        (request.auth.token.email != null && request.auth.token.email.lower() == 'alejandr92009@hotmail.com') ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'coach')
+      );
+    }
+
+    // Perfiles de usuarios
+    match /users/{uid} {
+      allow read: if isCoach() || isOwner(uid);
+
+      // Un atleta puede crear su propio documento inicial únicamente con rol 'athlete'
+      allow create: if isCoach() || (
+        isOwner(uid) &&
+        request.resource.data.role == 'athlete' &&
+        (!('archived' in request.resource.data) || request.resource.data.archived == false)
+      );
+
+      // El coach puede actualizar cualquier campo; el atleta solo su perfil y banderas de feedback
+      allow update: if isCoach() || (
+        isOwner(uid) &&
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.get('archived', false) == resource.data.get('archived', false) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'gender',
+          'bodyweight',
+          'weightClass',
+          'unit',
+          'unreadFeedback',
+          'lastFeedbackAt',
+          'lastFeedbackSummary'
+        ])
+      );
+
+      allow delete: if isCoach();
+    }
+
+    // Rutina maestra (índice de bloques y respaldo legacy)
+    match /routines/{uid} {
+      allow read: if isCoach() || isOwner(uid);
+      allow write: if isCoach();
+
+      // Bloques prescritos por el entrenador (solo lectura para el atleta)
+      match /blocks/{blockId} {
+        allow read: if isCoach() || isOwner(uid);
+        allow write: if isCoach();
+      }
+
+      // Registros reales, feedback, enlaces de video y check-in semanal del atleta
+      match /logs/{blockId} {
+        allow read: if isCoach() || isOwner(uid);
+        allow write: if isCoach() || isOwner(uid);
+      }
+    }
+  }
+}
